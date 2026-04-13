@@ -359,7 +359,7 @@
     </div>
     <input type="text" id="t1" placeholder="YYYY-MM-DD HH:mm:ss" oninput="sanitize(this)">
     <input type="datetime-local" id="dp1" onchange="syncPick('dp1','t1')">
-    <select id="tz1">
+    <select id="tz1" onchange="applyTimezoneNow('t1','tz1')">
       <option value="0">UTC+0 (협정 세계시)</option>
       <option value="8">대만 시간 (UTC+8)</option>
       <option value="9">KST 한국 시간 (UTC+9)</option>
@@ -375,7 +375,7 @@
     </div>
     <input type="text" id="t2" placeholder="YYYY-MM-DD HH:mm:ss" oninput="sanitize(this)">
     <input type="datetime-local" id="dp2" onchange="syncPick('dp2','t2')">
-    <select id="tz2">
+    <select id="tz2" onchange="applyTimezoneNow('t2','tz2')">
       <option value="0">UTC+0 (협정 세계시)</option>
       <option value="8">대만 시간 (UTC+8)</option>
       <option value="9" selected>KST 한국 시간 (UTC+9)</option>
@@ -429,7 +429,22 @@
       String(d.getMinutes()).padStart(2,'0') + ":" +
       String(d.getSeconds()).padStart(2,'0');
   }
-
+  function fmtUtc(d) {
+    return d.getUTCFullYear() + "-" +
+      String(d.getUTCMonth()+1).padStart(2,'0') + "-" +
+      String(d.getUTCDate()).padStart(2,'0') + " " +
+      String(d.getUTCHours()).padStart(2,'0') + ":" +
+      String(d.getUTCMinutes()).padStart(2,'0') + ":" +
+      String(d.getUTCSeconds()).padStart(2,'0');
+  }
+  function nowByOffset(offset) {
+    const now = new Date();
+    return fmtUtc(new Date(now.getTime() + offset * 3600000));
+  }
+  function applyTimezoneNow(tid, zid) {
+    const offset = parseInt(document.getElementById(zid).value, 10);
+    document.getElementById(tid).value = nowByOffset(offset);
+  }
   function sanitize(el) { el.value = el.value.replace(/[^0-9\-: ]/g, ''); }
 
   function syncPick(pid, tid) {
@@ -438,15 +453,14 @@
   }
 
   function reset() {
-    const now = new Date(), s = fmt(now);
-    document.getElementById('t1').value = s;
-    document.getElementById('t2').value = s;
+    applyTimezoneNow('t1', 'tz1');
+    applyTimezoneNow('t2', 'tz2');
     document.getElementById('bear').src = NORMAL;
     const res = document.getElementById('result');
     res.classList.remove('err');
     document.getElementById('rnum').classList.remove('err');
-    document.getElementById('rnum').textContent = '0 초';
-    document.getElementById('rsub').textContent = '입력 후 버튼을 눌러주세요.';
+    document.getElementById('rnum').textContent = '0 \uCD08';
+    document.getElementById('rsub').textContent = '\uC785\uB825 \uD6C4 \uBC84\uD2BC\uC744 \uB20C\uB7EC\uC8FC\uC138\uC694.';
     document.getElementById('copy-wrap').classList.remove('show');
     raw = "";
   }
